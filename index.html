@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Suraj Tayade — AI Video Creator</title>
+<meta name="description" content="Suraj Tayade is an AI video creator in Navi Mumbai making cinematic, scroll-stopping video ads for brands.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -11,12 +12,11 @@
   :root{
     --charcoal:#14120F;
     --panel:#1C1917;
-    --panel-hi:#242019;
     --ink:#F2EDE4;
     --ink-muted:#8C8579;
     --tally:#E8432E;
-    --focus-green:#7FBF8C;
     --hairline:rgba(242,237,228,0.12);
+    --gutter:5vw;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scroll-behavior:smooth;}
@@ -28,165 +28,109 @@
     overflow-x:hidden;
   }
   ::selection{background:var(--tally);color:var(--charcoal);}
-
   a{color:inherit;text-decoration:none;}
+  a:focus-visible,video:focus-visible{outline:2px solid var(--tally);outline-offset:3px;}
 
-  .mono{font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;}
-  .serif{font-family:'Instrument Serif',serif;font-weight:400;}
+  /* ---------- shared pieces ---------- */
+  .wrap{max-width:1360px;margin:0 auto;}
+  section{padding:7rem var(--gutter);}
+  section + section{border-top:1px solid var(--hairline);}
 
   .timecode{
     font-family:'IBM Plex Mono',monospace;
     font-size:0.72rem;
     color:var(--tally);
     letter-spacing:0.12em;
-    display:flex;
-    align-items:center;
-    gap:0.5em;
+    display:flex;align-items:center;gap:0.5em;
     margin-bottom:1.2rem;
   }
   .timecode::before{
-    content:"";
-    width:6px;height:6px;
-    border-radius:50%;
-    background:var(--tally);
-    box-shadow:0 0 8px var(--tally);
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--tally);box-shadow:0 0 8px var(--tally);
     animation:tally 1.6s ease-in-out infinite;
   }
   @keyframes tally{0%,100%{opacity:1;}50%{opacity:0.25;}}
 
-  /* nav */
+  /* every section opens the same way: timecode + serif headline, note on the right */
+  .sec-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:2rem;flex-wrap:wrap;margin-bottom:3.5rem;
+  }
+  .sec-head h2{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.04;
+  }
+  .sec-head h2 em{font-style:italic;color:var(--tally);}
+  .sec-note{max-width:430px;color:var(--ink-muted);font-size:1rem;line-height:1.65;}
+
+  .tag-row{display:flex;gap:0.5rem;flex-wrap:wrap;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:0.64rem;
+    padding:0.35rem 0.65rem;border:1px solid var(--hairline);
+    color:var(--ink-muted);letter-spacing:0.05em;
+  }
+
+  /* one frame style for every video: corner marks, never cropped */
+  .frame{position:relative;background:#000;overflow:hidden;}
+  .frame video,.frame img{display:block;width:100%;height:100%;object-fit:contain;background:#000;}
+  .corner{
+    position:absolute;width:20px;height:20px;
+    border:1.5px solid rgba(242,237,228,0.55);
+    z-index:5;pointer-events:none;
+  }
+  .corner.tl{top:12px;left:12px;border-right:0;border-bottom:0;}
+  .corner.tr{top:12px;right:12px;border-left:0;border-bottom:0;}
+  .corner.bl{bottom:12px;left:12px;border-right:0;border-top:0;}
+  .corner.br{bottom:12px;right:12px;border-left:0;border-top:0;}
+
+  /* ---------- header ---------- */
   header{
-    position:fixed;top:0;left:0;right:0;
-    z-index:100;
+    position:fixed;top:0;left:0;right:0;z-index:100;
     display:flex;justify-content:space-between;align-items:center;
-    padding:1.4rem 5vw;
+    padding:1.4rem var(--gutter);
     background:linear-gradient(to bottom, rgba(20,18,15,0.9), transparent);
   }
   .logo{font-family:'IBM Plex Mono',monospace;font-size:0.85rem;letter-spacing:0.08em;}
   .logo span{color:var(--tally);}
   nav a{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:0.7rem;
-    letter-spacing:0.1em;
-    margin-left:2.2rem;
-    color:var(--ink-muted);
-    transition:color 0.2s;
+    font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;
+    margin-left:2.2rem;color:var(--ink-muted);transition:color 0.2s;
   }
   nav a:hover{color:var(--ink);}
-  .nav-toggle{display:none;}
 
-  /* letterbox frame - the signature device */
-  .frame{
-    position:relative;
-    border-top:2px solid var(--charcoal);
-    border-bottom:2px solid var(--charcoal);
-    background:#000;
-  }
-  .frame::before,.frame::after{
-    content:"";
-    position:absolute;left:0;right:0;
-    height:5.5vw;
-    background:var(--charcoal);
-    z-index:5;
-    pointer-events:none;
-  }
-  .frame::before{top:0;}
-  .frame::after{bottom:0;}
-  .frame video, .frame img{
-    display:block;width:100%;height:100%;object-fit:cover;
-  }
-  .corner{
-    position:absolute;width:22px;height:22px;
-    border:1.5px solid rgba(242,237,228,0.55);
-    z-index:6;
-  }
-  .corner.tl{top:6.2vw;left:1.2rem;border-right:none;border-bottom:none;}
-  .corner.tr{top:6.2vw;right:1.2rem;border-left:none;border-bottom:none;}
-  .corner.bl{bottom:6.2vw;left:1.2rem;border-right:none;border-top:none;}
-  .corner.br{bottom:6.2vw;right:1.2rem;border-left:none;border-top:none;}
-
-  /* hero */
-  .hero{
-    position:relative;
-    height:100vh;
-    min-height:640px;
-  }
+  /* ---------- hero ---------- */
+  .hero{position:relative;height:100vh;min-height:640px;padding:0;border-top:0;}
   .hero video{
-    position:absolute;inset:0;
-    width:100%;height:100%;object-fit:cover;
-    opacity:0.45;
-    filter:grayscale(15%);
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0.45;filter:grayscale(15%);
   }
   .hero-overlay{
-    position:relative;z-index:2;
-    height:100%;
+    position:relative;z-index:2;height:100%;
     display:flex;flex-direction:column;justify-content:center;
-    padding:0 5vw;
-    max-width:1100px;
+    padding:0 var(--gutter);max-width:1100px;
   }
   .hero h1{
-    font-family:'Instrument Serif',serif;
-    font-weight:400;
-    font-size:clamp(2.8rem,7vw,6.2rem);
-    line-height:1.02;
-    margin-bottom:1.4rem;
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(2.8rem,7vw,6.2rem);line-height:1.02;margin-bottom:1.4rem;
   }
   .hero h1 em{font-style:italic;color:var(--tally);}
-  .hero p{
-    font-size:1.05rem;
-    color:var(--ink-muted);
-    max-width:480px;
-    line-height:1.6;
-    margin-bottom:2.2rem;
-  }
+  .hero p{font-size:1.05rem;color:var(--ink-muted);max-width:480px;line-height:1.6;margin-bottom:2.2rem;}
   .cta-row{display:flex;gap:1rem;flex-wrap:wrap;}
   .btn{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:0.75rem;
-    letter-spacing:0.08em;
-    padding:0.9rem 1.6rem;
-    border:1px solid var(--hairline);
-    transition:all 0.25s;
+    font-family:'IBM Plex Mono',monospace;font-size:0.75rem;letter-spacing:0.08em;
+    padding:0.9rem 1.6rem;border:1px solid var(--hairline);transition:all 0.25s;
   }
   .btn.primary{background:var(--tally);border-color:var(--tally);color:var(--charcoal);}
   .btn.primary:hover{background:transparent;color:var(--tally);}
   .btn.ghost:hover{border-color:var(--ink);}
-
   .scroll-hint{
-    position:absolute;bottom:2.2rem;left:5vw;z-index:2;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:0.65rem;color:var(--ink-muted);
-    letter-spacing:0.15em;
+    position:absolute;bottom:2.2rem;left:var(--gutter);z-index:2;
+    font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+    color:var(--ink-muted);letter-spacing:0.15em;
   }
 
-  section{padding:8rem 5vw;}
-  .section-head{margin-bottom:3.5rem;max-width:640px;}
-  .section-head h2{
-    font-family:'Instrument Serif',serif;
-    font-size:clamp(2rem,4vw,3.2rem);
-    line-height:1.1;
-  }
-
-  /* featured film */
-  .featured{padding:6rem 5vw 7rem;}
-  .featured-head{
-    display:flex;justify-content:space-between;align-items:flex-end;
-    gap:2rem;flex-wrap:wrap;margin-bottom:2.2rem;
-  }
-  .featured-head h2{
-    font-family:'Instrument Serif',serif;font-weight:400;
-    font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:1.02;
-  }
-  .featured-head h2 em{font-style:italic;color:var(--tally);}
-  .featured-desc{max-width:430px;color:var(--ink-muted);font-size:1rem;line-height:1.65;}
+  /* ---------- featured film ---------- */
   .featured .frame{aspect-ratio:16/9;width:100%;}
-  /* the featured film plays uncropped: no letterbox bars, corner marks only */
-  .featured .frame::before,.featured .frame::after{display:none;}
-  .featured .frame .corner.tl,.featured .frame .corner.tr{top:1rem;}
-  .featured .frame .corner.bl,.featured .frame .corner.br{bottom:1rem;}
-  .featured .frame .corner.tl,.featured .frame .corner.bl{left:1rem;}
-  .featured .frame .corner.tr,.featured .frame .corner.br{right:1rem;}
-  .featured .frame video{object-fit:contain;background:#000;}
   .featured-foot{
     display:flex;justify-content:space-between;align-items:center;
     gap:1rem;flex-wrap:wrap;margin-top:1rem;
@@ -196,115 +140,110 @@
     color:var(--ink-muted);letter-spacing:0.05em;
   }
 
-  /* about */
-  .about{border-top:1px solid var(--hairline);}
-  .about-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:4rem;align-items:start;}
-  .about-grid .label{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:0.7rem;color:var(--ink-muted);letter-spacing:0.1em;
+  /* ---------- work ---------- */
+  .group-label{
+    display:flex;align-items:center;gap:1rem;
+    font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;
+    color:var(--ink-muted);margin-bottom:1.8rem;
   }
-  .about-grid p{font-size:1.15rem;line-height:1.8;color:var(--ink);margin-bottom:1.4rem;}
-  .about-grid p:last-child{margin-bottom:0;}
+  .group-label::after{content:"";flex:1;height:1px;background:var(--hairline);}
+  .group-label b{color:var(--ink);font-weight:500;}
+  .group + .group{margin-top:5rem;}
+
+  .grid{display:grid;gap:2.4rem 2rem;}
+  .grid.reels{grid-template-columns:repeat(3,1fr);}
+  .grid.films{grid-template-columns:repeat(3,1fr);}
+  .card .frame{aspect-ratio:9/16;width:100%;}
+  .card.wide .frame{aspect-ratio:16/9;}
+  .card-body{padding-top:1.1rem;}
+  .card h3{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:1.8rem;line-height:1.1;margin-bottom:0.5rem;
+  }
+  .card p{color:var(--ink-muted);font-size:0.92rem;line-height:1.6;margin-bottom:0.9rem;}
+  .card.soon .frame{
+    display:flex;align-items:center;justify-content:center;background:var(--panel);
+  }
+  .card.soon .frame span{
+    font-family:'IBM Plex Mono',monospace;color:var(--ink-muted);
+    font-size:0.75rem;letter-spacing:0.12em;
+  }
+  .card.soon h3{color:var(--ink-muted);}
+
+  /* ---------- process ---------- */
+  .process .frame{aspect-ratio:1.9/1;width:100%;}
+  .steps{
+    list-style:none;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:2rem;margin-top:2.5rem;
+  }
+  .steps li{border-top:1px solid var(--hairline);padding-top:1.2rem;}
+  .steps .num{
+    font-family:'IBM Plex Mono',monospace;color:var(--tally);
+    font-size:0.75rem;letter-spacing:0.1em;display:block;margin-bottom:0.8rem;
+  }
+  .steps b{font-weight:500;display:block;margin-bottom:0.4rem;font-size:1.05rem;}
+  .steps span.txt{color:var(--ink-muted);font-size:0.9rem;line-height:1.6;display:block;}
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:4rem;align-items:start;}
+  .about-grid h2{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.04;
+  }
+  .about-grid h2 em{font-style:italic;color:var(--tally);}
+  .about-copy p{font-size:1.15rem;line-height:1.8;margin-bottom:1.4rem;}
   .stat-row{display:flex;gap:3rem;margin-top:2.5rem;flex-wrap:wrap;}
-  .stat b{display:block;font-family:'Instrument Serif',serif;font-size:2.4rem;color:var(--tally);}
+  .stat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:2.4rem;color:var(--tally);}
   .stat span{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--ink-muted);letter-spacing:0.08em;}
 
-  /* work */
-  .work{border-top:1px solid var(--hairline);}
-  .project{margin-bottom:6rem;}
-  .project:last-child{margin-bottom:0;}
-  .project-meta{
-    display:flex;justify-content:space-between;align-items:flex-end;
-    margin-bottom:1.2rem;flex-wrap:wrap;gap:1rem;
-  }
-  .project-title{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.4vw,2.8rem);}
-  .project-desc{max-width:420px;color:var(--ink-muted);font-size:0.95rem;line-height:1.6;text-align:right;}
-  .project .frame{aspect-ratio:16/9;}
-  .project .frame video{height:100%;}
-
-  /* vertical (9:16) project videos get their own portrait frame instead of being cropped */
-  .project .frame.vertical{
-    aspect-ratio:9/16;
-    width:min(360px, 100%);
-    margin:0 auto;
-  }
-  .project .frame.vertical::before,
-  .project .frame.vertical::after{
-    height:2.2rem;
-  }
-  .project .frame.vertical .corner.tl,.project .frame.vertical .corner.tr{top:2.8rem;}
-  .project .frame.vertical .corner.bl,.project .frame.vertical .corner.br{bottom:2.8rem;}
-  .project .frame.vertical .corner.tl,.project .frame.vertical .corner.bl{left:0.7rem;}
-  .project .frame.vertical .corner.tr,.project .frame.vertical .corner.br{right:0.7rem;}
-  .tag-row{display:flex;gap:0.6rem;margin-top:1rem;flex-wrap:wrap;}
-  .tag{
-    font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
-    padding:0.35rem 0.7rem;border:1px solid var(--hairline);
-    color:var(--ink-muted);letter-spacing:0.05em;
-  }
-  .project.placeholder .frame{
-    display:flex;align-items:center;justify-content:center;
-    background:var(--panel);aspect-ratio:21/9;
-  }
-  .project.placeholder .frame span{
-    font-family:'IBM Plex Mono',monospace;color:var(--ink-muted);font-size:0.8rem;letter-spacing:0.1em;
-  }
-
-  /* workflow */
-  .workflow{border-top:1px solid var(--hairline);}
-  .workflow-body{display:flex;flex-direction:column;gap:3rem;}
-  .workflow .frame{aspect-ratio:1.9/1;width:100%;}
-  .workflow .frame video{object-fit:contain;background:#000;}
-  .steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 3rem;}
-  .steps li{border-bottom:1px solid var(--hairline);}
-  .steps li{
-    display:flex;gap:1.2rem;padding:1.4rem 0;
-    border-bottom:1px solid var(--hairline);
-  }
-  .steps li:first-child{padding-top:0;}
-  .steps .num{
-    font-family:'IBM Plex Mono',monospace;color:var(--tally);font-size:0.8rem;flex-shrink:0;width:2rem;
-  }
-  .steps .txt b{font-weight:500;display:block;margin-bottom:0.2rem;}
-  .steps .txt span{color:var(--ink-muted);font-size:0.9rem;}
-
-  /* contact */
-  .contact{border-top:1px solid var(--hairline);text-align:center;}
+  /* ---------- contact ---------- */
+  .contact-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:4rem;align-items:end;}
   .contact h2{
-    font-family:'Instrument Serif',serif;
-    font-size:clamp(2.4rem,6vw,4.5rem);
-    margin-bottom:2rem;
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;
   }
-  .contact-links{
-    display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;
-    margin-top:2.5rem;
-  }
+  .contact h2 em{font-style:italic;color:var(--tally);}
   .contact-links a{
+    display:flex;justify-content:space-between;align-items:center;gap:1rem;
+    padding:1.1rem 0;border-top:1px solid var(--hairline);
     font-family:'IBM Plex Mono',monospace;font-size:0.85rem;
-    padding-bottom:4px;border-bottom:1px solid var(--hairline);
-    transition:border-color 0.2s, color 0.2s;
+    transition:color 0.2s;
   }
-  .contact-links a:hover{border-color:var(--tally);color:var(--tally);}
+  .contact-links a:last-child{border-bottom:1px solid var(--hairline);}
+  .contact-links a:hover{color:var(--tally);}
+  .contact-links small{color:var(--ink-muted);font-size:0.65rem;letter-spacing:0.1em;}
 
   footer{
-    padding:2rem 5vw;
-    display:flex;justify-content:space-between;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:0.65rem;color:var(--ink-muted);letter-spacing:0.05em;
+    padding:2rem var(--gutter);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;
+    font-family:'IBM Plex Mono',monospace;font-size:0.65rem;
+    color:var(--ink-muted);letter-spacing:0.05em;
     border-top:1px solid var(--hairline);
-    flex-wrap:wrap;gap:0.6rem;
   }
 
-  @media (max-width:900px){
-    nav{display:none;}
-    .about-grid{grid-template-columns:1fr;gap:2rem;}
-    .project-meta{flex-direction:column;align-items:flex-start;}
-    .project-desc{text-align:left;}
-    .workflow-body{grid-template-columns:1fr;}
+  /* ---------- tablet ---------- */
+  @media (max-width:1000px){
+    section{padding:5.5rem var(--gutter);}
+    .grid.reels,.grid.films{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:repeat(2,1fr);}
+    .about-grid,.contact-grid{grid-template-columns:1fr;gap:2rem;}
+    nav a.opt{display:none;}
+  }
+
+  /* ---------- phone ---------- */
+  @media (max-width:600px){
+    section{padding:4.5rem var(--gutter);}
+    nav a{margin-left:1.4rem;}
+    .sec-head{margin-bottom:2.2rem;}
+    /* reels become a swipeable row so the page doesn't turn into six tall screens */
+    .grid.reels{
+      display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+      gap:1rem;margin:0 calc(var(--gutter) * -1);padding:0 var(--gutter) 1rem;
+    }
+    .grid.reels .card{flex:0 0 74vw;scroll-snap-align:start;}
+    .grid.films{grid-template-columns:1fr;}
     .steps{grid-template-columns:1fr;}
-    .frame::before,.frame::after{height:8vw;}
-    .corner.tl,.corner.tr{top:9vw;}
-    .corner.bl,.corner.br{bottom:9vw;}
+    .scroll-hint{display:none;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -318,9 +257,10 @@
 <header>
   <div class="logo">SURAJ<span>_</span>TAYADE</div>
   <nav>
-    <a href="#featured">FEATURED</a>
+    <a class="opt" href="#featured">FEATURED</a>
     <a href="#work">WORK</a>
-    <a href="#process">PROCESS</a>
+    <a class="opt" href="#process">PROCESS</a>
+    <a class="opt" href="#about">ABOUT</a>
     <a href="#contact">CONTACT</a>
   </nav>
 </header>
@@ -342,198 +282,211 @@
 </section>
 
 <section class="featured" id="featured">
-  <div class="featured-head">
-    <div>
-      <div class="timecode">FEATURED FILM — 02:42</div>
-      <h2>Doctor Strange:<br><em>the multiverse,</em> in code.</h2>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="timecode">FEATURED FILM — 02:42</div>
+        <h2>Doctor Strange:<br><em>the multiverse,</em> in code.</h2>
+      </div>
+      <p class="sec-note">A short story about the multiverse, told through Doctor Strange. Every frame is drawn and animated in code — the character, the spell circles, the universes branching out.</p>
     </div>
-    <p class="featured-desc">A short story about the multiverse, told through Doctor Strange. Every frame is drawn and animated in code — the character, the spell circles, the universes branching out.</p>
-  </div>
-  <div class="frame">
-    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-    <video controls playsinline preload="metadata" poster="dr-strange-poster.jpg">
-      <source src="dr-strange-multiverse.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="featured-foot">
-    <div class="tag-row" style="margin-top:0;"><span class="tag">ANIMATED SHORT</span><span class="tag">BUILT IN CODE</span><span class="tag">STORYTELLING</span><span class="tag">16:9</span></div>
-    <div class="featured-note">Independent fan-made short. Doctor Strange is a Marvel character.</div>
+    <div class="frame">
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      <video controls playsinline preload="metadata" poster="dr-strange-poster.jpg">
+        <source src="dr-strange-multiverse.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="featured-foot">
+      <div class="tag-row"><span class="tag">ANIMATED SHORT</span><span class="tag">BUILT IN CODE</span><span class="tag">STORYTELLING</span><span class="tag">16:9</span></div>
+      <div class="featured-note">Independent fan-made short. Doctor Strange is a Marvel character.</div>
+    </div>
   </div>
 </section>
 
-<section class="about">
-  <div class="about-grid">
-    <div class="label">00:00:08:00 — ABOUT</div>
+<section class="work" id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="timecode">00:01:00:00 — SELECTED WORK</div>
+        <h2>Eight briefs. Eight<br>different worlds.</h2>
+      </div>
+      <p class="sec-note">Watches, skincare, fragrance, sneakers, microgreens and education. Each one starts from the brand's brief, not from a template.</p>
+    </div>
+
+    <div class="group">
+      <div class="group-label"><b>9:16</b> MADE FOR THE SCROLL</div>
+      <div class="grid reels">
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="InShot_20260715_184221409.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>Bruno Milano</h3>
+            <p>A luxury watch ad built on light, texture and restraint — every frame anchored to one reference still to keep the dial and logo distortion-free.</p>
+            <div class="tag-row"><span class="tag">LUXURY WATCH</span><span class="tag">VEO3</span><span class="tag">NANOBANANA PRO</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="Mumbaicleangirl%20The%20Skin%20Story%20AD.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>The Skin Story</h3>
+            <p>A hair growth serum, sold on proof and clarity — close, tactile shots that let the product do the talking.</p>
+            <div class="tag-row"><span class="tag">BEAUTY / SKINCARE</span><span class="tag">UGC STYLE</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="ugc_suraj_b7e4ac14_1.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>eeken by Paragon</h3>
+            <p>Sneaker energy — quick cuts and confident motion, built to stop the feed scroll rather than tell a full story.</p>
+            <div class="tag-row"><span class="tag">FOOTWEAR</span><span class="tag">SOCIAL AD</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="RF%20Ad.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>Radha Farms</h3>
+            <p>Fresh-cut energy for a microgreens brand — quick, natural shots that lean into the "straight from the farm" feel.</p>
+            <div class="tag-row"><span class="tag">MICROGREENS</span><span class="tag">UGC STYLE</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="cleanser%20for%20my%20skin..mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>Novology</h3>
+            <p>A hands-only demo of an acne-clearing cleanser — no face on screen, just the product and what it does.</p>
+            <div class="tag-row"><span class="tag">SKINCARE</span><span class="tag">UGC STYLE</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="stemfy2.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>Stemify</h3>
+            <p>A Reels-first piece for a Canada-based STEM tutoring brand — built to explain the value fast and hold attention.</p>
+            <div class="tag-row"><span class="tag">EDUCATION</span><span class="tag">INSTAGRAM REELS</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-label"><b>16:9</b> MADE FOR THE SCREEN</div>
+      <div class="grid films">
+
+        <article class="card wide">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="InShot_20260723_162149273.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>Gozoop Group</h3>
+            <p>A brand intro that had to move fast and stay sharp — pacing built to hold attention in the first three seconds.</p>
+            <div class="tag-row"><span class="tag">BRAND INTRO</span><span class="tag">GOOGLE FLOW</span></div>
+          </div>
+        </article>
+
+        <article class="card wide">
+          <div class="frame">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <video controls muted playsinline preload="metadata"><source src="InShot_20260825_153044363.mp4#t=0.1" type="video/mp4"></video>
+          </div>
+          <div class="card-body">
+            <h3>The Man Company</h3>
+            <p>A fragrance ad built on mood over close-up detail — warm light and slow motion doing the selling instead of hard product shots.</p>
+            <div class="tag-row"><span class="tag">FRAGRANCE</span><span class="tag">BRAND AD</span></div>
+          </div>
+        </article>
+
+        <article class="card wide soon">
+          <div class="frame">
+            <span>IN PRODUCTION</span>
+          </div>
+          <div class="card-body">
+            <h3>Blue Nectar</h3>
+            <p>A beard oil campaign, currently in post.</p>
+            <div class="tag-row"><span class="tag">GROOMING</span><span class="tag">COMING SOON</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="timecode">00:02:00:00 — PROCESS</div>
+        <h2>How a brief becomes<br>a finished ad.</h2>
+      </div>
+      <p class="sec-note">Four steps, in this order, on every project.</p>
+    </div>
+    <div class="frame">
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      <video autoplay muted loop playsinline><source src="bf.mp4" type="video/mp4"></video>
+    </div>
+    <ol class="steps">
+      <li><span class="num">01</span><b>Stills</b><span class="txt">Nanobanana Pro or Midjourney generate the reference frames the whole shot is anchored to.</span></li>
+      <li><span class="num">02</span><b>Motion</b><span class="txt">Veo3 animates each still — one action per clip, always from a neutral pose, to protect logos and text.</span></li>
+      <li><span class="num">03</span><b>Assembly</b><span class="txt">Google Flow stitches shots together and handles overlays and transitions.</span></li>
+      <li><span class="num">04</span><b>Sound</b><span class="txt">Gemini scores the piece — music built to match pacing, not dropped in after the cut.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
     <div>
+      <div class="timecode">00:03:00:00 — ABOUT</div>
+      <h2>Eight years of<br>brand talk, now<br><em>on screen.</em></h2>
+    </div>
+    <div class="about-copy">
       <p>I'm Suraj Tayade, an AI Video Creator based in Navi Mumbai.</p>
       <p>With eight years of experience in brand communication and customer support, I now specialize in turning ideas into high-impact video ads using the latest AI tools.</p>
       <p>From luxury watches and sneakers to beauty and grooming products, I craft cinematic, scroll-stopping content that helps brands stand out.</p>
       <div class="stat-row">
         <div class="stat"><b>8+</b><span>YEARS EXPERIENCE</span></div>
         <div class="stat"><b>8</b><span>BRAND CAMPAIGNS</span></div>
-        <div class="stat"><b>3</b><span>AI TOOLS IN PIPELINE</span></div>
+        <div class="stat"><b>1</b><span>FILM BUILT IN CODE</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="work" id="work">
-  <div class="section-head">
-    <div class="timecode">00:01:12:00 — SELECTED WORK</div>
-    <h2>Eight briefs. Eight<br>different worlds.</h2>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">Bruno Milano</div>
-      <div class="project-desc">A luxury watch ad built on light, texture, and restraint — every frame anchored to a single reference still to keep the dial and logo distortion-free.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline poster="">
-        <source src="InShot_20260715_184221409.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">LUXURY WATCH</span><span class="tag">VEO3</span><span class="tag">NANOBANANA PRO</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">Gozoop Group</div>
-      <div class="project-desc">A brand intro that had to move fast and stay sharp — pacing built to hold attention in the first three seconds.</div>
-    </div>
-    <div class="frame">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="InShot_20260723_162149273.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">BRAND INTRO</span><span class="tag">GOOGLE FLOW</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">The Skin Story</div>
-      <div class="project-desc">Hair growth serum, sold on proof and clarity — close, tactile shots that let the product do the talking.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="Mumbaicleangirl%20The%20Skin%20Story%20AD.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">BEAUTY / SKINCARE</span><span class="tag">UGC STYLE</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">eeken by Paragon</div>
-      <div class="project-desc">Sneaker energy — quick cuts, confident motion, built for feed scroll-stopping over a full narrative arc.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="ugc_suraj_b7e4ac14_1.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">FOOTWEAR</span><span class="tag">SOCIAL AD</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">The Man Company</div>
-      <div class="project-desc">A fragrance ad built on mood over close-up detail — warm light and slow motion doing the selling instead of hard product shots.</div>
-    </div>
-    <div class="frame">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="InShot_20260825_153044363.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">FRAGRANCE</span><span class="tag">BRAND AD</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">Radha Farms</div>
-      <div class="project-desc">Fresh-cut energy for a microgreens brand — quick, natural shots that lean into the "straight from the farm" feel rather than a polished studio look.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="RF%20Ad.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">MICROGREENS</span><span class="tag">UGC STYLE</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">Novology</div>
-      <div class="project-desc">A cleanser ad shot like a personal routine, not a pitch — close, honest framing that makes the product feel earned, not sold.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="cleanser%20for%20my%20skin..mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">SKINCARE</span><span class="tag">UGC STYLE</span></div>
-  </div>
-
-  <div class="project">
-    <div class="project-meta">
-      <div class="project-title">Stemify</div>
-      <div class="project-desc">A Reels-first piece for a Canada-based STEM tutoring brand — built to explain value fast and hold attention on the scroll.</div>
-    </div>
-    <div class="frame vertical">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls muted playsinline>
-        <source src="stemfy2.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="tag-row"><span class="tag">EDUCATION</span><span class="tag">INSTAGRAM REELS</span></div>
-  </div>
-
-  <div class="project placeholder">
-    <div class="project-meta">
-      <div class="project-title" style="color:var(--ink-muted);">Blue Nectar</div>
-      <div class="project-desc">Beard oil campaign — currently in post.</div>
-    </div>
-    <div class="frame">
-      <span>IN PRODUCTION</span>
-    </div>
-    <div class="tag-row"><span class="tag">GROOMING</span><span class="tag">COMING SOON</span></div>
-  </div>
-</section>
-
-<section class="workflow" id="process">
-  <div class="section-head">
-    <div class="timecode">00:03:40:00 — PROCESS</div>
-    <h2>How a brief becomes<br>a finished ad.</h2>
-  </div>
-  <div class="workflow-body">
-    <div class="frame">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video autoplay muted loop playsinline>
-        <source src="bf.mp4" type="video/mp4">
-      </video>
-    </div>
-    <ul class="steps">
-      <li><span class="num">01</span><span class="txt"><b>Stills</b><span>Nanobanana Pro or Midjourney generate the reference frames the whole shot is anchored to.</span></span></li>
-      <li><span class="num">02</span><span class="txt"><b>Motion</b><span>Veo3 animates each still — one action per clip, always from a neutral pose, to protect logos and text.</span></span></li>
-      <li><span class="num">03</span><span class="txt"><b>Assembly</b><span>Google Flow stitches shots together and handles overlays and transitions.</span></span></li>
-      <li><span class="num">04</span><span class="txt"><b>Sound</b><span>Gemini scores the piece — music built to match pacing, not dropped in after the cut.</span></span></li>
-    </ul>
-  </div>
-</section>
-
 <section class="contact" id="contact">
-  <div class="timecode" style="justify-content:center;">00:05:00:00 — LET'S TALK</div>
-  <h2>Got a brand<br>that needs a frame?</h2>
-  <div class="contact-links">
-    <a href="mailto:surajtayade708@gmail.com">surajtayade708@gmail.com</a>
-    <a href="https://www.fiverr.com/surajaiugc" target="_blank" rel="noopener">Fiverr — surajaiugc</a>
+  <div class="wrap contact-grid">
+    <div>
+      <div class="timecode">00:04:00:00 — LET'S TALK</div>
+      <h2>Got a brand<br>that needs <em>a frame?</em></h2>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:surajtayade708@gmail.com"><span>surajtayade708@gmail.com</span><small>EMAIL →</small></a>
+      <a href="https://www.fiverr.com/surajaiugc" target="_blank" rel="noopener"><span>Fiverr — surajaiugc</span><small>HIRE ME →</small></a>
+    </div>
   </div>
 </section>
 
@@ -541,6 +494,16 @@
   <span>© 2026 SURAJ TAYADE</span>
   <span>NAVI MUMBAI, INDIA</span>
 </footer>
+
+<script>
+  // only one video plays at a time
+  var players = document.querySelectorAll('video[controls]');
+  players.forEach(function(v){
+    v.addEventListener('play', function(){
+      players.forEach(function(o){ if (o !== v) o.pause(); });
+    });
+  });
+</script>
 
 </body>
 </html>

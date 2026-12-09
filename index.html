@@ -167,6 +167,35 @@
     line-height:1.1;
   }
 
+  /* featured film */
+  .featured{padding:6rem 5vw 7rem;}
+  .featured-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:2rem;flex-wrap:wrap;margin-bottom:2.2rem;
+  }
+  .featured-head h2{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:1.02;
+  }
+  .featured-head h2 em{font-style:italic;color:var(--tally);}
+  .featured-desc{max-width:430px;color:var(--ink-muted);font-size:1rem;line-height:1.65;}
+  .featured .frame{aspect-ratio:16/9;width:100%;}
+  /* the featured film plays uncropped: no letterbox bars, corner marks only */
+  .featured .frame::before,.featured .frame::after{display:none;}
+  .featured .frame .corner.tl,.featured .frame .corner.tr{top:1rem;}
+  .featured .frame .corner.bl,.featured .frame .corner.br{bottom:1rem;}
+  .featured .frame .corner.tl,.featured .frame .corner.bl{left:1rem;}
+  .featured .frame .corner.tr,.featured .frame .corner.br{right:1rem;}
+  .featured .frame video{object-fit:contain;background:#000;}
+  .featured-foot{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:1rem;flex-wrap:wrap;margin-top:1rem;
+  }
+  .featured-note{
+    font-family:'IBM Plex Mono',monospace;font-size:0.62rem;
+    color:var(--ink-muted);letter-spacing:0.05em;
+  }
+
   /* about */
   .about{border-top:1px solid var(--hairline);}
   .about-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:4rem;align-items:start;}
@@ -289,6 +318,7 @@
 <header>
   <div class="logo">SURAJ<span>_</span>TAYADE</div>
   <nav>
+    <a href="#featured">FEATURED</a>
     <a href="#work">WORK</a>
     <a href="#process">PROCESS</a>
     <a href="#contact">CONTACT</a>
@@ -304,11 +334,31 @@
     <h1>Ads that don't look<br><em>generated.</em><br>They look directed.</h1>
     <p>I'm Suraj Tayade — AI Video Creator in Navi Mumbai, turning brand briefs into cinematic, scroll-stopping video ads.</p>
     <div class="cta-row">
-      <a href="#work" class="btn primary">VIEW THE REEL</a>
+      <a href="#featured" class="btn primary">WATCH THE FEATURED FILM</a>
       <a href="#contact" class="btn ghost">GET IN TOUCH</a>
     </div>
   </div>
-  <div class="scroll-hint">SCROLL ↓ 05 PROJECTS CUT ON TIMELINE</div>
+  <div class="scroll-hint">SCROLL ↓ 1 FEATURED FILM + 8 CAMPAIGNS</div>
+</section>
+
+<section class="featured" id="featured">
+  <div class="featured-head">
+    <div>
+      <div class="timecode">FEATURED FILM — 02:42</div>
+      <h2>Doctor Strange:<br><em>the multiverse,</em> in code.</h2>
+    </div>
+    <p class="featured-desc">A short story about the multiverse, told through Doctor Strange. Every frame is drawn and animated in code — the character, the spell circles, the universes branching out.</p>
+  </div>
+  <div class="frame">
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    <video controls playsinline preload="metadata" poster="dr-strange-poster.jpg">
+      <source src="dr-strange-multiverse.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="featured-foot">
+    <div class="tag-row" style="margin-top:0;"><span class="tag">ANIMATED SHORT</span><span class="tag">BUILT IN CODE</span><span class="tag">STORYTELLING</span><span class="tag">16:9</span></div>
+    <div class="featured-note">Independent fan-made short. Doctor Strange is a Marvel character.</div>
+  </div>
 </section>
 
 <section class="about">
@@ -320,7 +370,7 @@
       <p>From luxury watches and sneakers to beauty and grooming products, I craft cinematic, scroll-stopping content that helps brands stand out.</p>
       <div class="stat-row">
         <div class="stat"><b>8+</b><span>YEARS EXPERIENCE</span></div>
-        <div class="stat"><b>9</b><span>BRAND CAMPAIGNS</span></div>
+        <div class="stat"><b>8</b><span>BRAND CAMPAIGNS</span></div>
         <div class="stat"><b>3</b><span>AI TOOLS IN PIPELINE</span></div>
       </div>
     </div>
@@ -330,7 +380,7 @@
 <section class="work" id="work">
   <div class="section-head">
     <div class="timecode">00:01:12:00 — SELECTED WORK</div>
-    <h2>Five briefs. Five<br>different worlds.</h2>
+    <h2>Eight briefs. Eight<br>different worlds.</h2>
   </div>
 
   <div class="project">

@@ -29,7 +29,7 @@
   }
   ::selection{background:var(--tally);color:var(--charcoal);}
   a{color:inherit;text-decoration:none;}
-  a:focus-visible,video:focus-visible{outline:2px solid var(--tally);outline-offset:3px;}
+  a:focus-visible,video:focus-visible,button:focus-visible{outline:2px solid var(--tally);outline-offset:3px;}
 
   /* ---------- shared pieces ---------- */
   .wrap{max-width:1360px;margin:0 auto;}
@@ -129,16 +129,68 @@
     color:var(--ink-muted);letter-spacing:0.15em;
   }
 
-  /* ---------- featured film ---------- */
-  .featured .frame{aspect-ratio:16/9;width:100%;}
-  .featured-foot{
-    display:flex;justify-content:space-between;align-items:center;
-    gap:1rem;flex-wrap:wrap;margin-top:1rem;
+  /* ---------- personal film ---------- */
+  .film .frame{aspect-ratio:16/9;width:100%;}
+  .sec-note b{color:var(--ink);font-weight:500;}
+  .film-facts{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+    margin-top:1.4rem;
   }
-  .featured-note{
+  .film-facts div{padding:1.1rem 1.2rem 1.1rem 0;}
+  .film-facts div + div{padding-left:1.2rem;border-left:1px solid var(--hairline);}
+  .film-facts b{
+    display:block;font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:1.9rem;line-height:1.1;margin-bottom:0.3rem;
+  }
+  .film-facts span{
     font-family:'IBM Plex Mono',monospace;font-size:0.62rem;
-    color:var(--ink-muted);letter-spacing:0.05em;
+    letter-spacing:0.1em;color:var(--ink-muted);
   }
+  .film-body{
+    display:grid;grid-template-columns:1.2fr 1fr;gap:4rem;
+    margin-top:3.5rem;align-items:start;
+  }
+  .brief-block + .brief-block{margin-top:2.2rem;}
+  .film h3{
+    font-family:'IBM Plex Mono',monospace;font-weight:500;
+    font-size:0.7rem;letter-spacing:0.12em;color:var(--tally);margin-bottom:0.8rem;
+  }
+  .brief-block p{font-size:1.08rem;line-height:1.75;max-width:62ch;}
+  .film-note{
+    margin-top:2.2rem;font-family:'IBM Plex Mono',monospace;
+    font-size:0.62rem;color:var(--ink-muted);letter-spacing:0.05em;
+  }
+  .chapters{border:1px solid var(--hairline);padding:1.4rem 1.4rem 0;}
+  .chapters ol{list-style:none;}
+  .chapter{
+    display:flex;align-items:baseline;gap:1rem;width:100%;text-align:left;
+    background:none;border:0;border-top:1px solid var(--hairline);
+    color:inherit;font:inherit;padding:0.8rem 0;cursor:pointer;
+  }
+  .chapters li:first-child .chapter{border-top:0;}
+  .chapter .t{
+    flex:0 0 2.4rem;font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;color:var(--tally);letter-spacing:0.05em;
+  }
+  .chapter .l{font-size:0.9rem;line-height:1.5;color:var(--ink-muted);transition:color 0.2s;}
+  .chapter .l b{font-weight:500;color:var(--ink);}
+  .chapter:hover .l,.chapter.on .l{color:var(--ink);}
+  .chapter.on .t{text-shadow:0 0 10px var(--tally);}
+  .k{
+    font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.1em;
+    padding:0.2rem 0.45rem;border:1px solid var(--hairline);color:var(--ink-muted);
+    white-space:nowrap;
+  }
+  .k.theory{border-color:rgba(232,67,46,0.5);color:var(--tally);}
+  .chapter .k{margin-left:auto;flex:0 0 auto;align-self:center;}
+  .legend{
+    display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center;
+    border-top:1px solid var(--hairline);padding:1rem 0 1.2rem;
+    font-family:'IBM Plex Mono',monospace;font-size:0.62rem;
+    color:var(--ink-muted);letter-spacing:0.04em;
+  }
+  .legend .k{margin-right:0.4rem;}
 
   /* ---------- work ---------- */
   .group-label{
@@ -227,6 +279,7 @@
     .grid.reels,.grid.films{grid-template-columns:repeat(2,1fr);}
     .steps{grid-template-columns:repeat(2,1fr);}
     .about-grid,.contact-grid{grid-template-columns:1fr;gap:2rem;}
+    .film-body{grid-template-columns:1fr;gap:2.5rem;}
     nav a.opt{display:none;}
   }
 
@@ -244,6 +297,10 @@
     .grid.films{grid-template-columns:1fr;}
     .steps{grid-template-columns:1fr;}
     .scroll-hint{display:none;}
+    .film-facts{grid-template-columns:repeat(2,1fr);}
+    .film-facts div:nth-child(odd){padding-left:0;border-left:0;}
+    .film-facts div:nth-child(n+3){border-top:1px solid var(--hairline);}
+    .chapters{padding:1.1rem 1.1rem 0;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -257,9 +314,9 @@
 <header>
   <div class="logo">SURAJ<span>_</span>TAYADE</div>
   <nav>
-    <a class="opt" href="#featured">FEATURED</a>
     <a href="#work">WORK</a>
     <a class="opt" href="#process">PROCESS</a>
+    <a class="opt" href="#film">FILM</a>
     <a class="opt" href="#about">ABOUT</a>
     <a href="#contact">CONTACT</a>
   </nav>
@@ -274,33 +331,11 @@
     <h1>Ads that don't look<br><em>generated.</em><br>They look directed.</h1>
     <p>I'm Suraj Tayade — AI Video Creator in Navi Mumbai, turning brand briefs into cinematic, scroll-stopping video ads.</p>
     <div class="cta-row">
-      <a href="#featured" class="btn primary">WATCH THE FEATURED FILM</a>
+      <a href="#work" class="btn primary">SEE THE WORK</a>
       <a href="#contact" class="btn ghost">GET IN TOUCH</a>
     </div>
   </div>
-  <div class="scroll-hint">SCROLL ↓ 1 FEATURED FILM + 8 CAMPAIGNS</div>
-</section>
-
-<section class="featured" id="featured">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <div class="timecode">FEATURED FILM — 02:42</div>
-        <h2>Doctor Strange:<br><em>the multiverse,</em> in code.</h2>
-      </div>
-      <p class="sec-note">A short story about the multiverse, told through Doctor Strange. Every frame is drawn and animated in code — the character, the spell circles, the universes branching out.</p>
-    </div>
-    <div class="frame">
-      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-      <video controls playsinline preload="metadata" poster="dr-strange-poster.jpg">
-        <source src="dr-strange-multiverse.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="featured-foot">
-      <div class="tag-row"><span class="tag">ANIMATED SHORT</span><span class="tag">BUILT IN CODE</span><span class="tag">STORYTELLING</span><span class="tag">16:9</span></div>
-      <div class="featured-note">Independent fan-made short. Doctor Strange is a Marvel character.</div>
-    </div>
-  </div>
+  <div class="scroll-hint">SCROLL ↓ 8 AD CAMPAIGNS + 1 PERSONAL FILM</div>
 </section>
 
 <section class="work" id="work">
@@ -458,10 +493,73 @@
   </div>
 </section>
 
+<section class="film" id="film">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="timecode">00:03:00:00 — PERSONAL PROJECT</div>
+        <h2>Beyond the ads:<br><em>The Last Paradox,</em> in code.</h2>
+      </div>
+      <p class="sec-note"><b>Doctor Strange: The Secret Master Plan</b> — a theory film I made for myself. Every frame is drawn by code, and the whole thing runs from a single web page.</p>
+    </div>
+
+    <div class="frame">
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      <video id="film-video" controls playsinline preload="metadata" poster="dr-strange-poster.jpg">
+        <source src="dr-strange-multiverse.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="film-facts">
+      <div><b>02:42</b><span>RUNTIME</span></div>
+      <div><b>25</b><span>CHARACTERS</span></div>
+      <div><b>40+</b><span>SHOTS</span></div>
+      <div><b>0</b><span>IMPORTED IMAGES</span></div>
+    </div>
+
+    <div class="film-body">
+      <div class="film-brief">
+        <div class="brief-block">
+          <h3>THE IDEA</h3>
+          <p>A fan theory, told as an animated film. The choices Doctor Strange makes across the Marvel movies — the one future he picks out of 14,000,605, the Time Stone handover, his meeting with Banner and the Ancient One — look separate. The film argues they add up to one long plan to keep the multiverse alive after Thanos, and closes on a Strange who wins through restraint and trust, not control.</p>
+        </div>
+        <div class="brief-block">
+          <h3>HOW IT'S MADE</h3>
+          <p>One web page, about 5,900 lines of code, draws the entire film. There isn't a single imported image in it. It holds 25 characters rigged so their limbs bend like real joints, the worlds they stand in, the spell and time effects, props like the Book of Vishanti, and a camera that cuts between 40 shots timed to the original audio. The same page plays the film and exports it to video.</p>
+        </div>
+        <div class="brief-block">
+          <h3>WHY IT'S IN MY PORTFOLIO</h3>
+          <p>A theory film has to hold attention for over two minutes with nothing to sell — the same problem as an ad. It opens on a three-second close-up of Strange's eyes, builds one argument shot by shot, and returns to that close-up at the end. That is the hook, pacing and pay-off I bring to client work.</p>
+        </div>
+        <p class="film-note">Independent fan-made film. Doctor Strange and the other characters are Marvel characters.</p>
+      </div>
+
+      <div class="chapters">
+        <h3>JUMP TO A SCENE</h3>
+        <ol>
+          <li><button type="button" class="chapter" data-t="0"><span class="t">0:00</span><span class="l"><b>The eyes</b> — a close-up of Strange's eyes opens the film.</span><span class="k theory">THEORY</span></button></li>
+          <li><button type="button" class="chapter" data-t="3.35"><span class="t">0:03</span><span class="l"><b>14,000,605 futures</b> — Strange meditates on Titan.</span><span class="k">CANON</span></button></li>
+          <li><button type="button" class="chapter" data-t="22.4"><span class="t">0:22</span><span class="l"><b>Earth-838</b> — the Illuminati chamber and the Book of Vishanti.</span><span class="k">CANON</span></button></li>
+          <li><button type="button" class="chapter" data-t="30.3"><span class="t">0:30</span><span class="l"><b>Titan</b> — Thanos is restrained, and the plan fails.</span><span class="k">CANON</span></button></li>
+          <li><button type="button" class="chapter" data-t="39.7"><span class="t">0:39</span><span class="l"><b>New York, 2012</b> — Banner meets the Ancient One.</span><span class="k">CANON</span></button></li>
+          <li><button type="button" class="chapter" data-t="63"><span class="t">1:03</span><span class="l"><b>A larger plan?</b> — is this the first step of something bigger?</span><span class="k theory">THEORY</span></button></li>
+          <li><button type="button" class="chapter" data-t="86.3"><span class="t">1:26</span><span class="l"><b>Connecting the dots</b> — events that seem disconnected start to line up.</span><span class="k theory">THEORY</span></button></li>
+          <li><button type="button" class="chapter" data-t="93.9"><span class="t">1:33</span><span class="l"><b>Beyond Thanos</b> — a cosmic field of interconnected timelines.</span><span class="k theory">THEORY</span></button></li>
+          <li><button type="button" class="chapter" data-t="101.4"><span class="t">1:41</span><span class="l"><b>Kang and Doom</b> — multiversal threats close in.</span><span class="k theory">THEORY</span></button></li>
+          <li><button type="button" class="chapter" data-t="112.9"><span class="t">1:52</span><span class="l"><b>The other Doctor Stranges</b> — variants from across realities.</span><span class="k">WHAT IF</span></button></li>
+          <li><button type="button" class="chapter" data-t="125.2"><span class="t">2:05</span><span class="l"><b>America Chavez</b> — choosing trust over control.</span><span class="k">CANON</span></button></li>
+          <li><button type="button" class="chapter" data-t="161"><span class="t">2:41</span><span class="l"><b>Full circle</b> — the film ends where it began, on Strange's eyes.</span></button></li>
+        </ol>
+        <p class="legend"><span><span class="k">CANON</span> shown in the films</span><span><span class="k theory">THEORY</span> my speculation</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="about" id="about">
   <div class="wrap about-grid">
     <div>
-      <div class="timecode">00:03:00:00 — ABOUT</div>
+      <div class="timecode">00:04:00:00 — ABOUT</div>
       <h2>Eight years of<br>brand talk, now<br><em>on screen.</em></h2>
     </div>
     <div class="about-copy">
@@ -480,7 +578,7 @@
 <section class="contact" id="contact">
   <div class="wrap contact-grid">
     <div>
-      <div class="timecode">00:04:00:00 — LET'S TALK</div>
+      <div class="timecode">00:05:00:00 — LET'S TALK</div>
       <h2>Got a brand<br>that needs <em>a frame?</em></h2>
     </div>
     <div class="contact-links">
@@ -496,6 +594,29 @@
 </footer>
 
 <script>
+  // jump-to-scene buttons for the personal film
+  (function(){
+    var film = document.getElementById('film-video');
+    var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+    if (!film || !chapters.length) return;
+    function seek(t){
+      function go(){ film.currentTime = t; var p = film.play(); if (p && p.catch) p.catch(function(){}); }
+      if (film.readyState < 1) { film.addEventListener('loadedmetadata', go, { once: true }); film.load(); }
+      else go();
+    }
+    chapters.forEach(function(b){
+      b.addEventListener('click', function(){
+        seek(parseFloat(b.getAttribute('data-t')));
+        film.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+    film.addEventListener('timeupdate', function(){
+      var cur = -1;
+      chapters.forEach(function(b, i){ if (film.currentTime >= parseFloat(b.getAttribute('data-t'))) cur = i; });
+      chapters.forEach(function(b, i){ b.classList.toggle('on', i === cur); });
+    });
+  })();
+
   // only one video plays at a time
   var players = document.querySelectorAll('video[controls]');
   players.forEach(function(v){
